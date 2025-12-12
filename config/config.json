@@ -1,0 +1,69 @@
+{
+  "wake_word": "oye jarvis",
+  "llm_model": "llama3.2:1b",
+  "ollama_url": "http://localhost:11434",
+  "language": "es",
+  "logging": {
+    "enabled": true,
+    "level": "INFO",
+    "verbose": false,
+    "log_dir": "logs"
+  },
+  "tts": {
+    "engine": "gtts",
+    "voice_preference": "natural",
+    "rate": 145,
+    "volume": 0.95
+  },
+  "commands": {
+    "spotify": {
+      "paths": {
+        "windows": "C:\\Users\\Luis Seoanes\\AppData\\Roaming\\Spotify\\Spotify.exe",
+        "linux": "spotify",
+        "darwin": "open -a Spotify"
+      },
+      "keywords": ["spotify", "música", "música"]
+    },
+    "obsidian": {
+      "paths": {
+        "windows": "C:\\Users\\Luis Seoanes\\AppData\\Local\\Programs\\obsidian\\Obsidian.exe",
+        "linux": "obsidian",
+        "darwin": "open -a Obsidian"
+      },
+      "keywords": ["obsidian", "notas", "vault"]
+    },
+    "edge": {
+      "paths": {
+        "windows": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+        "linux": "microsoft-edge",
+        "darwin": "open -a 'Microsoft Edge'"
+      },
+      "keywords": ["edge", "microsoft edge", "navegador", "internet", "explorador"]
+    },
+    "vscode": {
+      "paths": {
+        "windows": "C:\\Users\\Luis Seoanes\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe",
+        "linux": "code",
+        "darwin": "open -a 'Visual Studio Code'"
+      },
+      "keywords": ["code", "vscode", "visual studio code", "editor de código", "editor"]
+    },
+    "chrome": {
+      "paths": {
+        "windows": "chrome.exe",
+        "linux": "google-chrome",
+        "darwin": "open -a 'Google Chrome'"
+      },
+      "keywords": ["chrome", "navegador", "internet"]
+    },
+    "notepad": {
+      "paths": {
+        "windows": "notepad.exe",
+        "linux": "gedit",
+        "darwin": "open -a TextEdit"
+      },
+      "keywords": ["notepad", "bloc de notas", "editor"]
+    }
+  }
+}
+
