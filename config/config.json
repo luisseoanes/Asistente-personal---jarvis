@@ -1,5 +1,6 @@
 {
   "wake_word": "oye jarvis",
+  "wake_words": ["oye jarvis", "oye nexo"],
   "llm_model": "llama3.2:1b",
   "ollama_url": "http://localhost:11434",
   "language": "es",

@@ -40,12 +40,25 @@ class Jarvis:
         self.logger = init_logger(log_dir, log_level, verbose)
         
         # Inicializar componentes
-        wake_word = self.config.get("wake_word", "oye jarvis")
+        # Soporte para múltiples palabras de activación
+        wake_word_config = self.config.get("wake_word")
+        wake_words_config = self.config.get("wake_words")
+        
+        # Si hay wake_words (lista), usarla; si no, usar wake_word (string o lista)
+        if wake_words_config:
+            wake_words = wake_words_config if isinstance(wake_words_config, list) else [wake_words_config]
+        elif wake_word_config:
+            # Si wake_word es una lista, usarla; si no, convertir a lista
+            wake_words = wake_word_config if isinstance(wake_word_config, list) else [wake_word_config]
+        else:
+            wake_words = ["oye jarvis"]
+        
         language = self.config.get("language", "es")
         
         self.logger.info("Inicializando Jarvis...")
         print("Inicializando Jarvis...")
-        self.voice_recognizer = VoiceRecognizer(wake_word=wake_word, language=f"{language}-ES")
+        print(f"Palabras de activación: {', '.join(wake_words)}")
+        self.voice_recognizer = VoiceRecognizer(wake_words=wake_words, language=f"{language}-ES")
         
         # OPTIMIZACIÓN: Configurar TTS con preferencias de voz natural
         tts_config = self.config.get("tts", {})

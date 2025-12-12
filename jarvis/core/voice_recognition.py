@@ -6,8 +6,24 @@ import threading
 import time
 
 class VoiceRecognizer:
-    def __init__(self, wake_word="oye jarvis", language="es-ES"):
-        self.wake_word = wake_word.lower()
+    def __init__(self, wake_word="oye jarvis", language="es-ES", wake_words=None):
+        # Soporte para múltiples palabras de activación
+        if wake_words is None:
+            # Si solo se proporciona una palabra, convertir a lista
+            if isinstance(wake_word, str):
+                self.wake_words = [wake_word.lower()]
+            else:
+                self.wake_words = [w.lower() for w in wake_word] if isinstance(wake_word, list) else ["oye jarvis"]
+        else:
+            # Si se proporciona lista de wake_words, usarla
+            if isinstance(wake_words, list):
+                self.wake_words = [w.lower() for w in wake_words]
+            else:
+                self.wake_words = [wake_words.lower()]
+        
+        # Mantener compatibilidad con código antiguo
+        self.wake_word = self.wake_words[0] if self.wake_words else "oye jarvis"
+        
         self.language = language
         self.recognizer = sr.Recognizer()
         self.microphone = sr.Microphone()
@@ -42,7 +58,8 @@ class VoiceRecognizer:
     def listen_for_wake_word(self, callback):
         """Escucha continuamente la palabra de activación"""
         self.is_listening = True
-        print(f"Escuchando palabra de activación: '{self.wake_word}'...")
+        wake_words_str = "', '".join(self.wake_words)
+        print(f"Escuchando palabras de activación: '{wake_words_str}'...")
         
         while self.is_listening:
             try:
@@ -63,27 +80,37 @@ class VoiceRecognizer:
                         text = raw_text.lower()
                         print(f"Escuchado: {text}")
                     
-                    # Verificar si contiene la palabra de activación (con variaciones)
-                    wake_variations = [
-                        self.wake_word,
-                        "oí jarvis",
-                        "oy jarvis",
-                        "oye jarvis",
-                        "oí jarvis",
-                    ]
+                    # Generar todas las variaciones posibles para todas las palabras de activación
+                    wake_variations = []
+                    for wake_word in self.wake_words:
+                        # Variaciones comunes para cada palabra de activación
+                        base_word = wake_word.replace("oye ", "").replace("oí ", "").replace("oy ", "")
+                        wake_variations.extend([
+                            wake_word,
+                            f"oí {base_word}",
+                            f"oy {base_word}",
+                            f"oye {base_word}",
+                            f"oí {base_word}",
+                        ])
                     
-                    activated = any(variation in text for variation in wake_variations)
+                    # Verificar si contiene alguna palabra de activación
+                    activated = False
+                    matched_wake_word = None
+                    for variation in wake_variations:
+                        if variation in text:
+                            activated = True
+                            matched_wake_word = variation
+                            break
                     
                     if activated:
-                        print("¡Jarvis activado!")
+                        print(f"¡Jarvis activado! (palabra: '{matched_wake_word}')")
                         self.is_activated = True
                         # Extraer comando después de cualquier variación de wake word
+                        command = text
                         for variation in wake_variations:
-                            if variation in text:
-                                command = text.replace(variation, "").strip()
+                            if variation in command:
+                                command = command.replace(variation, "").strip()
                                 break
-                        else:
-                            command = text.replace(self.wake_word, "").strip()
                         
                         callback(command)
                         self.is_activated = False
